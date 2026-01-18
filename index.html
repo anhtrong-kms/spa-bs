@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontend Mastery: Bootstrap 5 Intensive</title>
+    
+    <!-- 1. CÁC THƯ VIỆN CẦN THIẾT -->
+    <!-- Tailwind CSS (Dùng để dựng giao diện chính của App hướng dẫn) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js (Dùng để vẽ biểu đồ Dashboard) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Bootstrap CSS (Dùng cho phần Preview và Nội dung bài học) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap JS (Dùng cho các tương tác trong bài học) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <style>
+        /* CSS Tùy chỉnh cho App Hướng dẫn */
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc; /* Slate 50 */
+            color: #334155; /* Slate 700 */
+        }
+        
+        /* Container biểu đồ */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 250px;
+        }
+
+        /* Sidebar Menu (Phần Lý thuyết) */
+        .doc-nav-item {
+            cursor: pointer;
+            padding: 0.75rem 1rem;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+        .doc-nav-item:hover {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .doc-nav-item.active {
+            background-color: #e0f2fe; /* Light Blue */
+            border-left-color: #0284c7; /* Sky 600 */
+            color: #0369a1;
+            font-weight: 600;
+        }
+
+        /* Khung hiển thị Code (Code Block) */
+        pre {
+            background-color: #1e293b; /* Slate 800 */
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+            font-family: 'Consolas', 'Monaco', monospace;
+            border: 1px solid #334155;
+        }
+
+        /* Tabs điều hướng chính */
+        .main-tab {
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        .main-tab.active {
+            border-bottom-color: #0284c7;
+            color: #0284c7;
+        }
+
+        /* Animation đơn giản */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+
+    <!-- ==============================================
+         1. TOP NAVIGATION (MENU CHÍNH)
+    =============================================== -->
+    <nav class="bg-white shadow-sm border-b border-slate-200 z-50 flex-shrink-0">
+        <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🚀</span>
+                    <span class="text-xl font-bold text-slate-800 tracking-tight">FrontEnd<span class="text-sky-600">Dev</span> Guide</span>
+                </div>
+                <!-- Menu Buttons -->
+                <div class="flex space-x-8 items-center">
+                    <button onclick="switchView('dashboard')" id="tab-dashboard" class="main-tab active px-3 py-4 text-sm font-medium">Tổng Quan</button>
+                    <button onclick="switchView('theory')" id="tab-theory" class="main-tab px-3 py-4 text-sm font-medium text-slate-500 hover:text-slate-800">Kho Lý Thuyết</button>
+                    <button onclick="switchView('practice')" id="tab-practice" class="main-tab px-3 py-4 text-sm font-medium text-slate-500 hover:text-slate-800">Thực Hành Dự Án</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ==============================================
+         2. MAIN CONTENT AREA (KHU VỰC NỘI DUNG)
+    =============================================== -->
+    <main class="flex-grow overflow-hidden relative bg-slate-50">
+
+        <!-- VIEW 1: DASHBOARD (TỔNG QUAN) -->
+        <div id="view-dashboard" class="absolute inset-0 overflow-y-auto p-8 animate-fade-in">
+            <div class="max-w-5xl mx-auto space-y-8">
+                <div class="text-center space-y-2">
+                    <h1 class="text-3xl font-bold text-slate-900">Lộ Trình Frontend Developer</h1>
+                    <p class="text-slate-600">Chào mừng bạn đến với khóa huấn luyện Bootstrap 5 chuyên sâu.</p>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Card Lý thuyết -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 hover:border-sky-300 transition group cursor-pointer" onclick="switchView('theory')">
+                        <div class="text-3xl mb-2">📖</div>
+                        <h3 class="font-bold text-lg group-hover:text-sky-600">Nội Dung Tự Học</h3>
+                        <p class="text-sm text-slate-500 mt-1">15+ Chủ đề lý thuyết cốt lõi (Typography, Forms, Components).</p>
+                        <div class="mt-4 text-sm text-sky-600 font-semibold group-hover:underline">Vào học ngay &rarr;</div>
+                    </div>
+                    
+                    <!-- Card Thực hành -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 hover:border-sky-300 transition group cursor-pointer" onclick="switchView('practice')">
+                        <div class="text-3xl mb-2">💻</div>
+                        <h3 class="font-bold text-lg group-hover:text-sky-600">Dự Án Thực Tế</h3>
+                        <p class="text-sm text-slate-500 mt-1">Xây dựng Landing Page hoàn chỉnh qua 7 bước chuẩn công nghiệp.</p>
+                        <div class="mt-4 text-sm text-sky-600 font-semibold group-hover:underline">Bắt đầu code &rarr;</div>
+                    </div>
+                    
+                    <!-- Card Biểu đồ -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                        <div class="text-3xl mb-2">📊</div>
+                        <h3 class="font-bold text-lg">Phân Tích Kỹ Năng</h3>
+                        <div class="chart-container mt-2">
+                            <canvas id="dashboardChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Checklist -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-200">
+                        <h3 class="font-bold text-slate-800">Yêu Cầu Đồ Án Cuối Khóa</h3>
+                    </div>
+                    <div class="p-6">
+                        <ul class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-700">
+                            <li class="flex items-start"><span class="text-green-500 mr-2">✓</span> 1. Header Sticky + Search Input Group</li>
+                            <li class="flex items-start"><span class="text-green-500 mr-2">✓</span> 2. Hero Slider (Carousel)</li>
+                            <li class="flex items-start"><span class="text-green-500 mr-2">✓</span> 3. Sản phẩm Grid + Card + Modal Trigger</li>
+                            <li class="flex items-start"><span class="text-green-500 mr-2">✓</span> 4. Features Table + Figures</li>
+                            <li class="flex items-start"><span class="text-green-500 mr-2">✓</span> 5. FAQ Accordion</li>
+                            <li class="flex items-start"><span class="text-green-500 mr-2">✓</span> 6. Form Layout + Validation</li>
+                            <li class="flex items-start"><span class="text-green-500 mr-2">✓</span> 7. Alerts & Modals Interaction</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: KNOWLEDGE BASE (LÝ THUYẾT) -->
+        <div id="view-theory" class="absolute inset-0 hidden flex">
+            <!-- Sidebar -->
+            <div class="w-64 bg-white border-r border-slate-200 overflow-y-auto flex-shrink-0">
+                <div class="p-4 bg-slate-50 border-b border-slate-200 font-bold text-slate-700">
+                    Mục Lục Kiến Thức
+                </div>
+                <div id="theory-menu" class="py-2">
+                    <!-- Menu items generated by JS -->
+                </div>
+            </div>
+
+            <!-- Content Pane -->
+            <div class="flex-grow overflow-y-auto bg-slate-50 p-8">
+                <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-sm border border-slate-200 min-h-[500px]">
+                    <div class="border-b border-slate-100 p-6">
+                        <span id="theory-category" class="text-xs font-bold tracking-wider text-sky-600 uppercase bg-sky-50 px-2 py-1 rounded">Category</span>
+                        <h2 id="theory-title" class="text-2xl font-bold text-slate-800 mt-2">Chọn chủ đề để học</h2>
+                    </div>
+                    
+                    <div class="p-6 space-y-6">
+                        <!-- Definition -->
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-400 uppercase mb-2">Khái niệm & Class</h3>
+                            <p id="theory-desc" class="text-slate-700 leading-relaxed">Hãy chọn một mục từ menu bên trái để xem chi tiết lý thuyết, cú pháp và ví dụ thực tế.</p>
+                        </div>
+
+                        <!-- Live Preview Area -->
+                        <div id="theory-preview-container" class="hidden">
+                            <h3 class="text-sm font-bold text-slate-400 uppercase mb-2">Kết quả hiển thị (Live Preview)</h3>
+                            <div class="p-4 border-2 border-dashed border-slate-300 rounded-lg bg-slate-50" id="theory-preview">
+                                <!-- Render Area -->
+                            </div>
+                        </div>
+
+                        <!-- Code Example Area -->
+                        <div id="theory-code-container" class="hidden">
+                            <h3 class="text-sm font-bold text-slate-400 uppercase mb-2">Mẫu Code (Copy & Paste)</h3>
+                            <div class="relative group">
+                                <pre><code id="theory-code"></code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: PROJECT LAB (THỰC HÀNH) -->
+        <div id="view-practice" class="absolute inset-0 hidden flex flex-col">
+            <!-- Progress Header -->
+            <div class="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between shadow-sm z-10">
+                <div class="flex items-center space-x-4">
+                    <h2 class="font-bold text-slate-800">Dự án: Tech Landing Page</h2>
+                    <span class="text-xs bg-sky-100 text-sky-700 px-2 py-1 rounded-full font-medium" id="step-badge">Bước 0/7</span>
+                </div>
+                <!-- Step Indicators -->
+                <div class="flex space-x-2" id="practice-steps-indicator">
+                    <!-- Generated by JS -->
+                </div>
+                <div class="flex space-x-2">
+                    <button onclick="prevStep()" id="btn-prev" class="px-3 py-1.5 rounded border border-slate-300 text-slate-600 text-sm font-medium hover:bg-slate-50 disabled:opacity-50">Trước</button>
+                    <button onclick="nextStep()" id="btn-next" class="px-3 py-1.5 rounded bg-sky-600 text-white text-sm font-medium hover:bg-sky-700 disabled:opacity-50">Tiếp theo</button>
+                </div>
+            </div>
+
+            <!-- Workspace -->
+            <div class="flex-grow flex overflow-hidden">
+                <!-- Instructions & Code (Left Column) -->
+                <div class="w-1/2 lg:w-2/5 flex flex-col border-r border-slate-200 bg-white">
+                    <div class="p-6 overflow-y-auto flex-grow">
+                        <h3 id="step-title" class="text-xl font-bold text-slate-800 mb-2">Title</h3>
+                        <p id="step-desc" class="text-slate-600 text-sm mb-4 leading-relaxed">Description...</p>
+                        
+                        <div class="bg-amber-50 border-l-4 border-amber-400 p-3 mb-4">
+                            <p class="text-xs text-amber-800 font-bold">💡 Yêu cầu cốt lõi:</p>
+                            <ul id="step-requirements" class="text-xs text-amber-700 mt-1 list-disc pl-4 space-y-1">
+                                <!-- Req list injected here -->
+                            </ul>
+                        </div>
+
+                        <div class="mt-2">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-xs font-bold text-slate-500 uppercase">Code HTML</span>
+                                <button onclick="copyPracticeCode()" class="text-xs text-sky-600 hover:text-sky-800 font-medium">Sao chép</button>
+                            </div>
+                            <pre class="h-64 lg:h-80 resize-y"><code id="step-code"></code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Preview (Right Column) -->
+                <div class="w-1/2 lg:w-3/5 bg-slate-100 flex flex-col">
+                    <div class="bg-white border-b border-slate-200 p-2 flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-400 uppercase">Trình duyệt mô phỏng</span>
+                        <div class="flex space-x-1">
+                            <div class="w-2.5 h-2.5 rounded-full bg-red-400"></div>
+                            <div class="w-2.5 h-2.5 rounded-full bg-yellow-400"></div>
+                            <div class="w-2.5 h-2.5 rounded-full bg-green-400"></div>
+                        </div>
+                    </div>
+                    <!-- Preview Iframe Container -->
+                    <div class="flex-grow overflow-y-auto relative w-full h-full bg-white shadow-inner" id="practice-preview">
+                        <!-- Preview Content Injected Here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ==============================================
+         3. LOGIC SCRIPT
+    =============================================== -->
+    <script>
+        // --- DỮ LIỆU LÝ THUYẾT (THEORY DATA) ---
+        const theoryData = {
+            "content": {
+                name: "1. Content & Typography",
+                items: [
+                    {
+                        id: "typography", title: "Typography",
+                        desc: "Bootstrap sử dụng các thẻ heading (h1-h6) và các class tiện ích để định dạng văn bản.",
+                        code: `<h1 class="display-4">Tiêu đề lớn (Display)</h1>
+<p class="lead">Đoạn văn dẫn nhập (Lead paragraph).</p>
+<p class="text-muted">Chữ màu mờ (Muted).</p>
+<p class="fw-bold text-primary">Chữ đậm màu xanh (Bold Primary).</p>`,
+                        preview: `<div class="p-4"><h1 class="display-6">Tiêu đề lớn</h1><p class="lead">Đây là đoạn văn quan trọng.</p><p class="text-muted">Ghi chú phụ.</p><p class="fw-bold text-primary">TechStart 2024</p></div>`
+                    },
+                    {
+                        id: "images", title: "Images & Figures",
+                        desc: "Sử dụng .img-fluid để ảnh responsive. Figure dùng để hiển thị ảnh kèm chú thích.",
+                        code: `<figure class="figure">
+  <img src="..." class="figure-img img-fluid rounded" alt="...">
+  <figcaption class="figure-caption">Chú thích ảnh.</figcaption>
+</figure>`,
+                        preview: `<div class="p-4"><figure class="figure"><div class="bg-slate-200 rounded d-flex align-items-center justify-content-center text-muted" style="width:200px; height:150px;">Ảnh Demo</div><figcaption class="figure-caption">Hình 1: Sản phẩm mẫu</figcaption></figure></div>`
+                    },
+                    {
+                        id: "tables", title: "Tables",
+                        desc: "Bảng dữ liệu với các style: striped (sọc), hover (hiệu ứng chuột), bordered (viền).",
+                        code: `<table class="table table-striped table-hover">
+  <thead class="table-dark">...</thead>
+  <tbody>...</tbody>
+</table>`,
+                        preview: `<div class="p-4"><table class="table table-striped table-hover"><thead><tr><th>#</th><th>Tên</th><th>Giá</th></tr></thead><tbody><tr><td>1</td><td>Laptop A</td><td>$1000</td></tr><tr><td>2</td><td>Laptop B</td><td>$1200</td></tr></tbody></table></div>`
+                    }
+                ]
+            },
+            "forms": {
+                name: "2. Biểu mẫu (Forms)",
+                items: [
+                    {
+                        id: "form-control", title: "Form Control & Layout",
+                        desc: "Sử dụng .form-control cho input, textarea. Dùng Grid (Row/Col) để chia layout.",
+                        code: `<div class="row">
+  <div class="col-md-6">
+    <label class="form-label">Email</label>
+    <input type="email" class="form-control" placeholder="name@example.com">
+  </div>
+</div>`,
+                        preview: `<div class="p-4"><div class="row g-3"><div class="col-md-6"><label class="form-label">Họ</label><input type="text" class="form-control" placeholder="Nguyễn"></div><div class="col-md-6"><label class="form-label">Tên</label><input type="text" class="form-control" placeholder="Văn A"></div></div></div>`
+                    },
+                    {
+                        id: "input-group", title: "Input Group",
+                        desc: "Thêm text hoặc button dính liền vào ô input (ví dụ: tiền tệ, search, @username).",
+                        code: `<div class="input-group mb-3">
+  <span class="input-group-text">@</span>
+  <input type="text" class="form-control" placeholder="Username">
+</div>`,
+                        preview: `<div class="p-4"><div class="input-group mb-3"><span class="input-group-text">$</span><input type="text" class="form-control"><span class="input-group-text">.00</span></div></div>`
+                    },
+                    {
+                        id: "validation", title: "Validation",
+                        desc: "Sử dụng thuộc tính 'required' và class .was-validated (hoặc JS) để hiển thị trạng thái đúng/sai.",
+                        code: `<form class="was-validated">
+  <div class="mb-3">
+    <label class="form-label">Email</label>
+    <input type="email" class="form-control" required>
+    <div class="invalid-feedback">Vui lòng nhập email hợp lệ.</div>
+  </div>
+</form>`,
+                        preview: `<div class="p-4"><form class="was-validated"><div class="mb-3"><label class="form-label">Email (Thử để trống)</label><input type="email" class="form-control" required><div class="invalid-feedback">Không được để trống!</div><div class="valid-feedback">Hợp lệ!</div></div></form></div>`
+                    }
+                ]
+            },
+            "components": {
+                name: "3. Thành phần (Components)",
+                items: [
+                    {
+                        id: "accordion", title: "Accordion",
+                        desc: "Danh sách nội dung có thể đóng mở (thường dùng cho FAQ). Cần ID chính xác để liên kết.",
+                        code: `<div class="accordion" id="myAccordion">
+  <div class="accordion-item">
+    <h2 class="accordion-header">
+      <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#c1">Mục 1</button>
+    </h2>
+    <div id="c1" class="accordion-collapse collapse show" data-bs-parent="#myAccordion">
+       <div class="accordion-body">Nội dung...</div>
+    </div>
+  </div>
+</div>`,
+                        preview: `<div class="p-4"><div class="accordion" id="accDemo"><div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#ac1">Câu hỏi 1</button></h2><div id="ac1" class="accordion-collapse collapse show" data-bs-parent="#accDemo"><div class="accordion-body">Trả lời 1...</div></div></div><div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#ac2">Câu hỏi 2</button></h2><div id="ac2" class="accordion-collapse collapse" data-bs-parent="#accDemo"><div class="accordion-body">Trả lời 2...</div></div></div></div></div>`
+                    },
+                    {
+                        id: "card", title: "Card & Badge",
+                        desc: "Khung chứa linh hoạt cho sản phẩm. Badge là huy hiệu nhỏ (Label).",
+                        code: `<div class="card" style="width: 18rem;">
+  <span class="badge bg-danger position-absolute m-2">HOT</span>
+  <img src="..." class="card-img-top" alt="...">
+  <div class="card-body">
+    <h5 class="card-title">Card title</h5>
+    <a href="#" class="btn btn-primary">Go somewhere</a>
+  </div>
+</div>`,
+                        preview: `<div class="p-4"><div class="card shadow-sm" style="width: 200px;"><div class="bg-secondary text-white d-flex justify-content-center align-items-center" style="height:120px;">Image</div><div class="card-body"><span class="badge bg-danger mb-2">Sale</span><h5 class="card-title">Sản phẩm</h5><a href="#" class="btn btn-sm btn-primary">Mua ngay</a></div></div></div>`
+                    },
+                    {
+                        id: "nav", title: "Nav & Dropdowns",
+                        desc: "Thanh điều hướng và menu thả xuống.",
+                        code: `<li class="nav-item dropdown">
+  <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Menu</a>
+  <ul class="dropdown-menu">
+    <li><a class="dropdown-item" href="#">Action</a></li>
+  </ul>
+</li>`,
+                        preview: `<div class="p-4" style="height:150px;"><nav class="navbar navbar-expand bg-light"><div class="container-fluid"><ul class="navbar-nav"><li class="nav-item"><a class="nav-link active" href="#">Home</a></li><li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Danh mục</a><ul class="dropdown-menu"><li><a class="dropdown-item" href="#">Laptop</a></li><li><a class="dropdown-item" href="#">Phone</a></li></ul></li></ul></div></nav></div>`
+                    },
+                    {
+                        id: "modal", title: "Modal & Alert",
+                        desc: "Modal là cửa sổ bật lên. Alert là thông báo trạng thái có nút đóng (Close button).",
+                        code: `<div class="alert alert-warning alert-dismissible fade show">
+  Thông báo! <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+<!-- Button trigger modal -->
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">Launch demo modal</button>`,
+                        preview: `<div class="p-4"><div class="alert alert-success alert-dismissible fade show">Đăng ký thành công!<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><button class="btn btn-primary btn-sm">Xem chi tiết (Modal)</button></div>`
+                    }
+                ]
+            }
+        };
+
+        // --- DỮ LIỆU THỰC HÀNH (PRACTICE DATA) ---
+        const practiceData = [
+            {
+                title: "0. Khởi tạo (Setup)",
+                desc: "Tạo cấu trúc HTML cơ bản, nhúng Bootstrap 5 CDN. Đây là khung xương của ứng dụng Single Page.",
+                reqs: ["HTML5 Skeleton", "Nhúng CSS Bootstrap", "Nhúng JS Bundle"],
+                code: `<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechLanding - Sản phẩm Công nghệ</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { padding-top: 70px; } /* Tránh menu che nội dung */
+        .hero-img { height: 400px; object-fit: cover; }
+    </style>
+</head>
+<body>
+    
+    <!-- Code các phần tiếp theo sẽ đặt tại đây -->
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"><\/script>
+</body>
+</html>`
+            },
+            {
+                title: "1. Header & Navigation",
+                desc: "Xây dựng Navbar cố định (Sticky/Fixed) với đầy đủ Logo, Links, Dropdown và ô Tìm kiếm (Input Group).",
+                reqs: ["Fixed/Sticky Top", "Typography Logo", "Dropdown Menu", "Input Group Search"],
+                code: `<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top shadow">
+  <div class="container">
+    <!-- Logo & Brand (Typography) -->
+    <a class="navbar-brand fw-bold fs-3" href="#">TECH<span class="text-primary">ZONE</span></a>
+    
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link active" href="#">Trang chủ</a></li>
+        
+        <!-- Dropdown: Danh mục -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Danh mục</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="#">Laptop Gaming</a></li>
+            <li><a class="dropdown-item" href="#">Điện thoại</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="#">Phụ kiện</a></li>
+          </ul>
+        </li>
+        
+        <li class="nav-item"><a class="nav-link" href="#price">Bảng giá</a></li>
+        <li class="nav-item"><a class="nav-link" href="#contact">Liên hệ</a></li>
+      </ul>
+      
+      <!-- Input Group: Search Bar -->
+      <form class="d-flex" role="search">
+        <div class="input-group">
+            <input class="form-control" type="search" placeholder="Tìm sản phẩm...">
+            <button class="btn btn-primary" type="submit">Tìm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</nav>`
+            },
+            {
+                title: "2. Hero Section",
+                desc: "Phần giới thiệu chính sử dụng Carousel (Slide) với 3 ảnh, tiêu đề và nút kêu gọi hành động (Buttons).",
+                reqs: ["Carousel 3 Slide", "Images High Quality", "Captions", "CTA Buttons"],
+                code: `<header id="home">
+    <div id="heroCarousel" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+        </div>
+        <div class="carousel-inner">
+            <!-- Slide 1 -->
+            <div class="carousel-item active">
+                <img src="https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=1000" class="d-block w-100 hero-img" alt="Gaming">
+                <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded">
+                    <h2>Chiến Binh Gaming</h2>
+                    <p>Sức mạnh vượt trội cho mọi tựa game.</p>
+                    <button class="btn btn-danger btn-lg">Mua Ngay</button>
+                </div>
+            </div>
+            <!-- Slide 2 -->
+            <div class="carousel-item">
+                <img src="https://images.unsplash.com/photo-1531297425939-25ea527296a3?w=1000" class="d-block w-100 hero-img" alt="Office">
+                <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded">
+                    <h2>Văn Phòng Đẳng Cấp</h2>
+                    <p>Mỏng nhẹ, tinh tế và mạnh mẽ.</p>
+                    <button class="btn btn-primary btn-lg">Xem Chi Tiết</button>
+                </div>
+            </div>
+            <!-- Slide 3 -->
+            <div class="carousel-item">
+                <img src="https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?w=1000" class="d-block w-100 hero-img" alt="Student">
+                <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-50 rounded">
+                    <h2>Đồng Hành Học Tập</h2>
+                    <p>Giá ưu đãi cho sinh viên mùa tựu trường.</p>
+                </div>
+            </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+</header>`
+            },
+            {
+                title: "3. Product Showcase",
+                desc: "Khu vực hiển thị sản phẩm sử dụng Grid System (chia cột) và Cards. Có gắn Badge và nút kích hoạt Modal.",
+                reqs: ["Grid System (Row/Col)", "Cards", "Badge (New/Hot)", "Modal Trigger Button"],
+                code: `<section id="products" class="container py-5">
+    <h2 class="text-center mb-4 fw-bold">SẢN PHẨM NỔI BẬT</h2>
+    <div class="row g-4">
+        <!-- Sản phẩm 1 -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm position-relative">
+                <span class="badge bg-danger position-absolute top-0 start-0 m-2">HOT</span>
+                <img src="https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=400" class="card-img-top" alt="Laptop 1">
+                <div class="card-body">
+                    <h5 class="card-title">Legion Pro 5</h5>
+                    <p class="card-text text-muted">RTX 4060, Ram 16GB.</p>
+                    <!-- Nút kích hoạt Modal -->
+                    <button class="btn btn-outline-primary w-100" data-bs-toggle="modal" data-bs-target="#productModal">Xem nhanh</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sản phẩm 2 -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm position-relative">
+                <span class="badge bg-success position-absolute top-0 start-0 m-2">NEW</span>
+                <img src="https://images.unsplash.com/photo-1544731612-de7f96afe55f?w=400" class="card-img-top" alt="Laptop 2">
+                <div class="card-body">
+                    <h5 class="card-title">MacBook Air M2</h5>
+                    <p class="card-text text-muted">Chip M2, SSD 256GB.</p>
+                    <button class="btn btn-outline-primary w-100" data-bs-toggle="modal" data-bs-target="#productModal">Xem nhanh</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Copy thêm 2 cột nữa cho đủ 4 sản phẩm... -->
+    </div>
+</section>`
+            },
+            {
+                title: "4. Features & Specs",
+                desc: "Chi tiết tính năng và so sánh. Sử dụng Breadcrumbs, List Group, Table và Figures.",
+                reqs: ["Breadcrumbs", "List Group", "Table (Striped/Hover)", "Figures with Caption"],
+                code: `<section id="specs" class="bg-light py-5">
+    <div class="container">
+        <!-- Breadcrumbs -->
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="#">Laptop</a></li>
+                <li class="breadcrumb-item active">Cấu hình chi tiết</li>
+            </ol>
+        </nav>
+
+        <div class="row align-items-center">
+            <div class="col-lg-5">
+                <h3 class="mb-3">Tính năng độc quyền</h3>
+                <!-- List Group -->
+                <ul class="list-group mb-4 shadow-sm">
+                    <li class="list-group-item active">Màn hình Retina 4K</li>
+                    <li class="list-group-item">Chip bảo mật T2</li>
+                    <li class="list-group-item">Pin trâu 18 tiếng</li>
+                </ul>
+                
+                <!-- Figure -->
+                <figure class="figure border bg-white p-2 rounded">
+                    <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=400" class="figure-img img-fluid rounded" alt="Chart">
+                    <figcaption class="figure-caption text-center">Hình 1.1: Biểu đồ hiệu năng xử lý.</figcaption>
+                </figure>
+            </div>
+            
+            <div class="col-lg-7">
+                <h3 class="mb-3">So sánh thông số</h3>
+                <!-- Table -->
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover border">
+                        <thead class="table-dark">
+                            <tr><th>Tiêu chí</th><th>Bản Tiêu Chuẩn</th><th>Bản Pro</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>CPU</td><td>Core i5</td><td>Core i9</td></tr>
+                            <tr><td>RAM</td><td>8GB</td><td>32GB</td></tr>
+                            <tr><td>Giá</td><td>$999</td><td>$1999</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>`
+            },
+            {
+                title: "5. FAQ (Accordion)",
+                desc: "Khu vực câu hỏi thường gặp sử dụng Accordion Component. Chỉ mở 1 nội dung tại 1 thời điểm.",
+                reqs: ["Accordion Structure", "IDs linking correctly", "Collapsed logic"],
+                code: `<section id="faq" class="container py-5">
+    <h2 class="text-center mb-4">Câu Hỏi Thường Gặp</h2>
+    <div class="accordion w-75 mx-auto" id="accordionExample">
+        <!-- Câu hỏi 1 -->
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                    Chính sách bảo hành thế nào?
+                </button>
+            </h2>
+            <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+                    Bảo hành chính hãng <strong>24 tháng</strong> tại tất cả các trung tâm ủy quyền.
+                </div>
+            </div>
+        </div>
+        
+        <!-- Câu hỏi 2 -->
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                    Có hỗ trợ trả góp không?
+                </button>
+            </h2>
+            <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+                    Chúng tôi hỗ trợ trả góp 0% lãi suất qua thẻ tín dụng.
+                </div>
+            </div>
+        </div>
+    </div>
+</section>`
+            },
+            {
+                title: "6. Form Đăng Ký (Validation)",
+                desc: "Biểu mẫu liên hệ áp dụng Grid Layout, Input Group và Validation (Kiểm tra lỗi).",
+                reqs: ["Form Control", "Grid Layout (Row/Col)", "Input Group", "Validation UI (Red/Green)"],
+                code: `<section id="contact" class="bg-dark text-white py-5">
+    <div class="container">
+        <h2 class="text-center mb-4">ĐĂNG KÝ TƯ VẤN</h2>
+        <!-- Thêm class .was-validated để kích hoạt style lỗi/đúng của Bootstrap -->
+        <form class="row g-3 was-validated needs-validation" novalidate>
+            <!-- Grid: Họ và Tên cùng 1 hàng -->
+            <div class="col-md-6">
+                <label class="form-label">Họ đệm</label>
+                <input type="text" class="form-control" required>
+                <div class="invalid-feedback">Vui lòng nhập họ.</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Tên</label>
+                <input type="text" class="form-control" required>
+                <div class="valid-feedback">Hợp lệ!</div>
+            </div>
+            
+            <!-- Email -->
+            <div class="col-12">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" placeholder="name@example.com" required>
+                <div class="invalid-feedback">Email không đúng định dạng.</div>
+            </div>
+            
+            <!-- Input Group: Ngân sách -->
+            <div class="col-md-6">
+                <label class="form-label">Ngân sách</label>
+                <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <input type="number" class="form-control" required>
+                    <span class="input-group-text">.00</span>
+                </div>
+            </div>
+            
+            <div class="col-12 text-center mt-3">
+                <button type="submit" class="btn btn-primary btn-lg px-5">Gửi Thông Tin</button>
+            </div>
+        </form>
+    </div>
+</section>`
+            },
+            {
+                title: "7. Interactives & Alerts",
+                desc: "Thêm các thành phần ẩn (Modal, Alert) để tăng tương tác. Modal hiển thị khi bấm nút ở Bước 3. Alert hiển thị thông báo.",
+                reqs: ["Modal (with Close Button)", "Alert (Dismissible)", "Placement correct"],
+                code: `<!-- 1. ALERT: Đặt ở đầu trang hoặc sau khi submit form -->
+<div class="alert alert-warning alert-dismissible fade show fixed-bottom m-3 shadow" role="alert" style="z-index: 2000;">
+    <strong>Tin nóng!</strong> Giảm giá 50% cho phụ kiện duy nhất hôm nay.
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+
+<!-- 2. MODAL: Code thường đặt cuối file body, ID phải trùng với nút ở Bước 3 -->
+<div class="modal fade" id="productModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Chi tiết sản phẩm</h5>
+                <!-- Close Button -->
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-6">
+                        <img src="https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=300" class="img-fluid rounded">
+                    </div>
+                    <div class="col-6">
+                        <p><strong>Cấu hình:</strong> Core i7 / 16GB RAM</p>
+                        <p>Máy thiết kế vỏ nhôm nguyên khối, tản nhiệt thế hệ mới.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary">Thêm giỏ hàng</button>
+            </div>
+        </div>
+    </div>
+</div>`
+            }
+        ];
+
+        // --- CHART LOGIC (BIỂU ĐỒ) ---
+        function initChart() {
+            const ctx = document.getElementById('dashboardChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Layout (Grid)', 'Components', 'Forms/Valid', 'Content/Typo', 'Interactivity'],
+                    datasets: [{
+                        label: 'Yêu cầu kỹ năng',
+                        data: [90, 85, 80, 70, 60],
+                        backgroundColor: 'rgba(2, 132, 199, 0.2)',
+                        borderColor: 'rgba(2, 132, 199, 1)',
+                        pointBackgroundColor: 'rgba(2, 132, 199, 1)',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- NAVIGATION STATE MANAGEMENT ---
+        let currentStep = 0;
+
+        function switchView(viewId) {
+            // Hide all views
+            ['dashboard', 'theory', 'practice'].forEach(id => {
+                document.getElementById(`view-${id}`).classList.add('hidden');
+                document.getElementById(`tab-${id}`).classList.remove('active', 'text-sky-600', 'border-sky-600');
+                document.getElementById(`tab-${id}`).classList.add('text-slate-500');
+            });
+
+            // Show current view
+            document.getElementById(`view-${viewId}`).classList.remove('hidden');
+            const activeTab = document.getElementById(`tab-${viewId}`);
+            activeTab.classList.add('active', 'text-sky-600', 'border-sky-600');
+            activeTab.classList.remove('text-slate-500');
+
+            // View specific init
+            if (viewId === 'theory' && document.getElementById('theory-menu').children.length === 0) {
+                initTheoryMenu();
+            }
+            if (viewId === 'practice') {
+                renderPracticeStep();
+            }
+        }
+
+        // --- THEORY SECTION LOGIC ---
+        function initTheoryMenu() {
+            const menu = document.getElementById('theory-menu');
+            let firstItem = null;
+
+            for (const [key, category] of Object.entries(theoryData)) {
+                // Category Header
+                const catHeader = document.createElement('div');
+                catHeader.className = "px-4 py-2 text-xs font-bold text-slate-400 uppercase mt-2";
+                catHeader.innerText = category.name;
+                menu.appendChild(catHeader);
+
+                // Items
+                category.items.forEach(item => {
+                    const el = document.createElement('div');
+                    el.className = "doc-nav-item";
+                    el.innerText = item.title;
+                    el.onclick = () => loadTheoryItem(item, el);
+                    menu.appendChild(el);
+                    if (!firstItem) firstItem = { item, el };
+                });
+            }
+            // Load first item default
+            if (firstItem) loadTheoryItem(firstItem.item, firstItem.el);
+        }
+
+        function loadTheoryItem(item, el) {
+            // Highlight nav
+            document.querySelectorAll('.doc-nav-item').forEach(e => e.classList.remove('active'));
+            el.classList.add('active');
+
+            // Render content
+            document.getElementById('theory-category').innerText = "DOCS";
+            document.getElementById('theory-title').innerText = item.title;
+            document.getElementById('theory-desc').innerText = item.desc;
+            document.getElementById('theory-code').innerText = item.code;
+            document.getElementById('theory-preview').innerHTML = item.preview;
+
+            // Show containers
+            document.getElementById('theory-preview-container').classList.remove('hidden');
+            document.getElementById('theory-code-container').classList.remove('hidden');
+        }
+
+        // --- PRACTICE SECTION LOGIC ---
+        function renderPracticeStep() {
+            const step = practiceData[currentStep];
+            
+            // Render Header
+            document.getElementById('step-badge').innerText = `Bước ${currentStep}/${practiceData.length - 1}`;
+            document.getElementById('step-title').innerText = step.title;
+            document.getElementById('step-desc').innerText = step.desc;
+            
+            // Render Requirements
+            const reqList = document.getElementById('step-requirements');
+            reqList.innerHTML = step.reqs.map(r => `<li>${r}</li>`).join('');
+
+            // Render Code
+            document.getElementById('step-code').innerText = step.code;
+
+            // Render Preview
+            const previewContainer = document.getElementById('practice-preview');
+            // Hack: Thay 'fixed-top' bằng 'absolute' để hiển thị đúng trong khung preview nhỏ
+            const fixFixed = step.code.replace('fixed-top', 'position-absolute top-0 w-100'); 
+            previewContainer.innerHTML = `<div class="relative w-full h-full bg-white overflow-y-auto">${step.code}</div>`;
+            
+            // Update Indicators (Dots)
+            const indicators = document.getElementById('practice-steps-indicator');
+            indicators.innerHTML = '';
+            practiceData.forEach((_, idx) => {
+                const dot = document.createElement('div');
+                dot.className = `w-2 h-2 rounded-full ${idx === currentStep ? 'bg-sky-600' : (idx < currentStep ? 'bg-green-500' : 'bg-slate-300')}`;
+                indicators.appendChild(dot);
+            });
+
+            // Button States
+            document.getElementById('btn-prev').disabled = currentStep === 0;
+            document.getElementById('btn-next').disabled = currentStep === practiceData.length - 1;
+        }
+
+        function nextStep() {
+            if (currentStep < practiceData.length - 1) {
+                currentStep++;
+                renderPracticeStep();
+            }
+        }
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                renderPracticeStep();
+            }
+        }
+        function copyPracticeCode() {
+            navigator.clipboard.writeText(document.getElementById('step-code').innerText);
+            alert('Đã sao chép mã!');
+        }
+
+        // --- INIT APP ---
+        window.addEventListener('DOMContentLoaded', () => {
+            initChart();
+        });
+
+    </script>
+</body>
+</html>
